@@ -109,7 +109,7 @@ paysplit/
 
 ```bash
 # 1. Clone
-git clone <your-repo-url>
+git clone https://github.com/Dayoxx/paysplit.git
 cd paysplit
 
 # 2. Create your environment file and fill in your own values
@@ -155,7 +155,7 @@ Each step builds on the one before it. After each step there is a **Check** so y
 
 ```bash
 mkdir paysplit && cd paysplit
-go mod init github.com/<you>/paysplit
+go mod init github.com/dayoxx/paysplit
 ```
 
 Create the folders from the structure above, add a `.gitignore` containing `.env`, and commit before you add any secrets.
