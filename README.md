@@ -420,4 +420,4 @@ Honest notes on what is out of scope for this version:
 
 ## Author
 
-Built by `<your name>` as a take-home project. Questions or feedback are welcome through GitHub issues.
+Built by `Enoch Adesiji` as a take-home project. Questions or feedback are welcome through GitHub issues.
