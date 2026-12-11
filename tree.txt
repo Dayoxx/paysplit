@@ -1,0 +1,80 @@
+paysplit/
+├── cmd/
+│   └── server/
+│       └── main.go              # starts everything: config, DB, scheduler, HTTP server
+├── internal/
+│   ├── config/
+│   │   └── config.go            # reads env vars (.env locally, host settings in production)
+│   ├── db/
+│   │   ├── db.go                # opens the Postgres connection
+│   │   └── migrations/
+│   │       ├── 001_users.sql
+│   │       ├── 002_accounts_ledger.sql
+│   │       ├── 003_beneficiaries_rules.sql
+│   │       └── 004_runs_transfers_notifications.sql
+│   ├── auth/
+│   │   ├── auth.go              # signup, login, password hashing (bcrypt)
+│   │   └── session.go           # session cookie + middleware that protects pages
+│   ├── kyc/
+│   │   ├── kyc.go               # KYC status logic: "can this user send money?"
+│   │   └── dojah.go             # BVN/NIN + liveness calls to Dojah sandbox
+│   ├── provider/
+│   │   ├── provider.go          # the small interface: CreateAccount, Transfer, GetTransfer
+│   │   ├── hepaid.go            # real HePaid implementation
+│   │   └── fake.go              # in-memory version, used only in tests
+│   ├── ledger/
+│   │   ├── ledger.go            # add entries, compute balance (append-only)
+│   │   └── ledger_test.go
+│   ├── split/
+│   │   ├── calc.go              # pure function: amount + rules -> list of amounts (rounding here)
+│   │   ├── calc_test.go         # "parts always sum to the total"
+│   │   ├── run.go               # runs a split: idempotent transfers, one run per cycle
+│   │   ├── run_test.go          # "same cycle twice ypays nobody twice"
+│   │   └── scheduler.go         # ticker that triggers due pay cycles
+│   ├── beneficiary/
+│   │   └── beneficiary.go
+│   ├── rules/
+│   │   └── rules.go             # create/validate rules (fixed + percentage, totals can't exceed 100%)
+│   ├── notify/
+│   │   ├── notify.go            # writes in-app notification rows
+│   │   └── email.go             # sends via ZeptoMail SMTP
+│   ├── receipts/
+│   │   └── receipts.go          # printable receipt / statement pages
+│   └── web/
+│       ├── router.go            # all routes in one place
+│       ├── handlers_auth.go
+│       ├── handlers_kyc.go
+│       ├── handlers_dashboard.go
+│       ├── handlers_rules.go
+│       ├── handlers_history.go
+│       ├── handlers_settings.go
+│       ├── handlers_webhook.go  # receives pay-in events from HePaid
+│       └── middleware.go        # logging, CSRF, "KYC required" check
+├── web/
+│   ├── templates/
+│   │   ├── layout.html          # shared header, nav, footer
+│   │   ├── login.html
+│   │   ├── signup.html
+│   │   ├── kyc.html
+│   │   ├── dashboard.html
+│   │   ├── rules.html           # the split-rule builder
+│   │   ├── history.html
+│   │   ├── transaction.html     # per-transaction detail
+│   │   ├── receipt.html
+│   │   ├── settings.html
+│   │   └── partials/
+│   │       ├── empty.html       # reusable empty / error / loading blocks
+│   │       └── flash.html
+│   └── static/
+│       ├── css/
+│       │   └── style.css        # one hand-written stylesheet matching the Figma
+│       └── img/
+├── docs/
+│   ├── how-money-flows.md       # diagram + explanation of the 5 core ideas
+│   └── tool-choices.md          # the required writeup
+├── .env.example                 # variable names only, no real values
+├── .gitignore                   # must include .env
+├── go.mod
+├── Dockerfile                   # for the free host
+├── Makefile                     # make run, make test, make migrate
+└── README.md                    # setup, run, approach, demo link, live URL

@@ -1,0 +1,11 @@
+# Secrets - never commit
+.env
+
+# Go build output
+/bin/
+*.exe
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
