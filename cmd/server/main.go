@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
@@ -31,9 +32,20 @@ func main() {
 	}
 	defer conn.Close()
 
+	handler, err := web.NewRouter(conn, web.Options{
+		SessionSecret: cfg.SessionSecret,
+		SecureCookies: strings.HasPrefix(cfg.AppBaseURL, "https://"),
+		TemplateDir:   "web/templates",
+		StaticDir:     "web/static",
+	})
+
+	if err != nil {
+		log.Fatalf("web: %v", err)
+	}
+
 	srv := &http.Server{
 		Addr:         ":" + cfg.Port,
-		Handler:      web.NewRouter(conn),
+		Handler:      handler,
 		ReadTimeout:  10 * time.Second,
 		WriteTimeout: 15 * time.Second,
 	}
@@ -41,7 +53,7 @@ func main() {
 	/** start the server in the background so we can listen for a shutdown signal **/
 	go func() {
 		log.Printf("listening on : %s", cfg.Port)
-		if err := srv.ListenAndServe(); err != nil && errors.Is(err, http.ErrServerClosed) {
+		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("server: %v", err)
 		}
 	}()

@@ -9,6 +9,8 @@ type Config struct {
 	Port          string
 	DatabaseURL   string
 	SessionSecret string
+	AppBaseURL    string // public URL; https means cookies are marked Secure
+
 }
 
 func Load() (Config, error) {
@@ -16,6 +18,7 @@ func Load() (Config, error) {
 		Port:          getenv("PORT", "8080"),
 		DatabaseURL:   os.Getenv("DATABASE_URL"),
 		SessionSecret: os.Getenv("SESSION_SECRET"),
+		AppBaseURL:    getenv("APP_BASE_URL", "http://localhost:8080"),
 	}
 
 	if cfg.DatabaseURL == "" {

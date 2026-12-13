@@ -1,0 +1,22 @@
+{{define "layout"}}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} · PaySplit</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/">PaySplit</a>
+    {{if .User}}
+    <form method="post" action="/logout">
+      <button type="submit" class="link-button">Log out</button>
+    </form>
+    {{end}}
+  </header>
+  <main id="main">
+    {{template "content" .}}
+  </main>
+</body>
+</html>{{end}}

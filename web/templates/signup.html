@@ -1,0 +1,20 @@
+{{define "content"}}
+<section class="card">
+  <h1>Create your account</h1>
+  {{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
+  <form method="post" action="/signup">
+    <label for="full_name">Full name</label>
+    <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{.Form.full_name}}">
+
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required value="{{.Form.email}}">
+
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-hint">
+    <p id="pw-hint" class="hint">At least 8 characters.</p>
+
+    <button type="submit" class="button">Sign up</button>
+  </form>
+  <p>Already have an account? <a href="/login">Log in</a></p>
+</section>
+{{end}}
