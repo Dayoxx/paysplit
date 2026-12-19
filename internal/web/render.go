@@ -3,9 +3,9 @@ package web
 import (
 	"bytes"
 	"html/template"
+	"io/fs"
 	"log"
 	"net/http"
-	"path/filepath"
 
 	"github.com/dayoxx/paysplit/internal/auth"
 	"github.com/dayoxx/paysplit/internal/money"
@@ -29,21 +29,19 @@ type Renderer struct {
 	Simulated bool
 }
 
-func NewRenderer(dir string) (*Renderer, error) {
-	layout := filepath.Join(dir, "layout.html")
-	files, err := filepath.Glob(filepath.Join(dir, "*.html"))
+func NewRenderer(templates fs.FS) (*Renderer, error) {
+	files, err := fs.Glob(templates, "*.html")
 	if err != nil {
 		return nil, err
 	}
 
 	funcs := template.FuncMap{"naira": money.FormatNaira, "percent": money.FormatPercent}
 	r := &Renderer{pages: map[string]*template.Template{}}
-	for _, f := range files {
-		name := filepath.Base(f)
+	for _, name := range files {
 		if name == "layout.html" {
 			continue
 		}
-		t, err := template.New("layout.html").Funcs(funcs).ParseFiles(layout, f)
+		t, err := template.New("layout.html").Funcs(funcs).ParseFS(templates, "layout.html", name)
 		if err != nil {
 			return nil, err
 		}

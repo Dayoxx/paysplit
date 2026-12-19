@@ -17,20 +17,17 @@ func main() {
 		log.Fatal("usage: go run ./cmd/mailtest you@example.com")
 	}
 	_ = godotenv.Load()
-	port, user := os.Getenv("SMTP_PORT"), os.Getenv("SMTP_USER")
-	if port == "" {
-		port = "587"
-	}
-	if user == "" {
-		user = "emailapikey"
-	}
-	s := &notify.SMTPSender{
-		Host: os.Getenv("SMTP_HOST"), Port: port, User: user,
-		Password: os.Getenv("SMTP_PASSWORD"), From: os.Getenv("SMTP_FROM"),
+	sender, err := notify.NewSender(notify.Settings{
+		Transport: os.Getenv("EMAIL_TRANSPORT"), Host: os.Getenv("SMTP_HOST"), Port: os.Getenv("SMTP_PORT"),
+		User: os.Getenv("SMTP_USER"), Password: os.Getenv("SMTP_PASSWORD"),
+		From: os.Getenv("SMTP_FROM"), APIURL: os.Getenv("ZEPTOMAIL_API_URL"),
+	})
+	if err != nil {
+		log.Fatal(err)
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 	defer cancel()
-	if err := s.Send(ctx, os.Args[1], "PaySplit test email", "If you can read this, PaySplit can send email."); err != nil {
+	if err := sender.Send(ctx, os.Args[1], "PaySplit test email", "If you can read this, PaySplit can send email. courtsey enoch adesiji"); err != nil {
 		log.Fatal(err)
 	}
 	fmt.Println("sent")

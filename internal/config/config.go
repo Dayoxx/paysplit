@@ -17,6 +17,8 @@ type Config struct {
 	HePaidSecretKey                                      string
 	CronSecret                                           string
 	SMTPHost, SMTPPort, SMTPUser, SMTPPassword, SMTPFrom string
+	EmailTransport                                       string
+	ZeptoAPIURL                                          string
 }
 
 func Load() (Config, error) {
@@ -36,6 +38,8 @@ func Load() (Config, error) {
 		SMTPUser:        getenv("SMTP_USER", "emailapikey"),
 		SMTPPassword:    os.Getenv("SMTP_PASSWORD"),
 		SMTPFrom:        os.Getenv("SMTP_FROM"),
+		EmailTransport:  getenv("EMAIL_TRANSPORT", "smtp"),
+		ZeptoAPIURL:     os.Getenv("ZEPTOMAIL_API_URL"),
 	}
 
 	if cfg.DatabaseURL == "" {

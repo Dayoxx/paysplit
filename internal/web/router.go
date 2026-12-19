@@ -2,6 +2,7 @@ package web
 
 import (
 	"database/sql"
+	"io/fs"
 	"net/http"
 	"time"
 
@@ -33,8 +34,8 @@ type App struct {
 type Options struct {
 	SessionSecret string
 	SecureCookies bool
-	TemplateDir   string
-	StaticDir     string
+	TemplateFS    fs.FS
+	StaticFS      fs.FS
 	CronSecret    string
 	Provider      provider.Provider
 	Simulated     bool
@@ -43,7 +44,7 @@ type Options struct {
 }
 
 func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
-	renderer, err := NewRenderer(opt.TemplateDir)
+	renderer, err := NewRenderer(opt.TemplateFS)
 	if err != nil {
 		return nil, err
 	}
@@ -85,7 +86,7 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 		}
 		w.Write([]byte("ok"))
 	})
-	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(opt.StaticDir))))
+	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServerFS(opt.StaticFS)))
 
 	mux.HandleFunc("GET /{$}", a.landing)
 
