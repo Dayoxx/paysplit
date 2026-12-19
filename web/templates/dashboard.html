@@ -52,13 +52,14 @@
              aria-describedby="payin-hint" value="{{.Form.amount}}">
       <label for="date">Pay date</label>
       <input id="date" name="date" type="date" required value="{{if .Form.date}}{{.Form.date}}{{else}}{{.Data.Today}}{{end}}">
+      <label><input type="checkbox" name="defer" value="1"> Keep it until my pay date (the scheduled split will send it)</label>
       <p id="payin-hint" class="hint">Credits your collection account, then splits that amount with your rules. Each pay date can only be split once.</p>
       <button type="submit" class="button">Receive pay-in and split</button>
     </form>
     {{end}}
     <form method="post" action="/split/run">
       <h3>Run a split now</h3>
-      <p class="hint">Splits your whole collection balance using your rules. Allowed once per day.</p>
+      <p class="hint">Splits pay-ins that have not been split yet, using today as the pay date.</p>
       <button type="submit" class="button button-secondary">Run split now</button>
     </form>
   </section>

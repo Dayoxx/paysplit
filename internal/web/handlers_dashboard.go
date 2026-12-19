@@ -57,6 +57,7 @@ var dashNotices = map[string]string{
 	"retry":    "Pending transfers checked. See the latest status below.",
 	"verified": "Liveness check passed (sandbox).",
 	"read":     "Notifications marked as read.",
+	"deferred": "Pay-in received. It will be split on your pay date.",
 }
 
 func (a *App) dashboard(w http.ResponseWriter, r *http.Request) {
@@ -189,7 +190,7 @@ func (a *App) simulatePayIn(w http.ResponseWriter, r *http.Request) {
 	http.Redirect(w, r, "/dashboard?msg=payin", http.StatusSeeOther)
 }
 
-// runSplit splits the whole collection balance, using today as the pay date.
+// runSplit splits the pay-ins that have not been split yet, using today as the pay date.
 func (a *App) runSplit(w http.ResponseWriter, r *http.Request) {
 	if !a.parseForm(w, r) {
 		return
@@ -200,26 +201,26 @@ func (a *App) runSplit(w http.ResponseWriter, r *http.Request) {
 		a.renderDashboard(w, r, status, Page{Error: msg}, "")
 	}
 
-	collectionID, _, err := a.accountIDs(ctx, u.ID)
+	total, err := a.Runner.UnsplitPayIns(ctx, u.ID)
 	if err != nil {
-		log.Printf("run split accounts: %v", err)
+		log.Printf("run split pay-ins: %v", err)
 		fail(http.StatusInternalServerError, "Something went wrong. Please try again.")
 		return
 	}
-	balance, err := ledger.Balance(ctx, a.DB, collectionID)
-	if err != nil {
-		log.Printf("run split balance: %v", err)
-		fail(http.StatusInternalServerError, "Something went wrong. Please try again.")
-		return
-	}
-	if balance <= 0 {
-		fail(http.StatusUnprocessableEntity, "Your collection account is empty. A pay-in has to arrive first.")
+	if total <= 0 {
+		fail(http.StatusUnprocessableEntity, "There is no new pay-in to split. Money that was already split is not split again.")
 		return
 	}
 
 	n := time.Now().In(lagos)
 	today := time.Date(n.Year(), n.Month(), n.Day(), 0, 0, 0, 0, time.UTC)
-	if _, err := a.Runner.Run(ctx, u.ID, today, balance, "manual"); err != nil {
+
+	if r.PostFormValue("defer") == "1" { // keep the money for the scheduled split
+		http.Redirect(w, r, "/dashboard?msg=deferred", http.StatusSeeOther)
+		return
+	}
+
+	if _, err := a.Runner.Run(ctx, u.ID, today, total, "manual"); err != nil {
 		status, msg := runErrorMessage(err)
 		fail(status, msg)
 		return

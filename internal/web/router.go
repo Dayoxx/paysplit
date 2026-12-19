@@ -22,6 +22,8 @@ type App struct {
 	Rules         *rules.Service
 	Render        *Renderer
 	Runner        *split.Runner
+	Scheduler     *split.Scheduler
+	CronSecret    string
 	Simulated     bool
 	SecureCookies bool
 }
@@ -31,6 +33,7 @@ type Options struct {
 	SecureCookies bool
 	TemplateDir   string
 	StaticDir     string
+	CronSecret    string
 	Provider      provider.Provider
 	Simulated     bool
 	Verifier      kyc.Verifier // nil if BYTID_API_KEY is not set
@@ -47,6 +50,8 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 		retryAfter = 5 * time.Second
 	}
 
+	runner := &split.Runner{DB: conn, Provider: opt.Provider, RetryAfter: retryAfter}
+
 	a := &App{
 		DB: conn,
 		Auth: &auth.Service{
@@ -57,10 +62,13 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 		KYC:           &kyc.Service{DB: conn, Verifier: opt.Verifier},
 		Beneficiaries: &beneficiary.Service{DB: conn},
 		Rules:         &rules.Service{DB: conn},
-		Runner:        &split.Runner{DB: conn, Provider: opt.Provider, RetryAfter: retryAfter},
+		// Runner:        &split.Runner{DB: conn, Provider: opt.Provider, RetryAfter: retryAfter},
 		Render:        renderer,
 		SecureCookies: opt.SecureCookies,
 		Simulated:     opt.Simulated,
+		Runner:        runner,
+		Scheduler:     &split.Scheduler{Runner: runner},
+		CronSecret:    opt.CronSecret,
 	}
 	renderer.Simulated = opt.Simulated
 
@@ -83,6 +91,7 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 	mux.HandleFunc("GET /login", a.showLogin)
 	mux.HandleFunc("POST /login", a.login)
 	mux.HandleFunc("POST /logout", a.logout)
+	mux.HandleFunc("GET /api/cron/split", a.cronSplit)
 
 	// Pages that need a logged-in user
 	mux.Handle("GET /dashboard", a.RequireLogin(a.dashboard))

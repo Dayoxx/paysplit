@@ -60,6 +60,7 @@ func main() {
 		Verifier:      verifier,
 		Provider:      prov,
 		Simulated:     cfg.ProviderMode == "simulated",
+		CronSecret:    cfg.CronSecret,
 	})
 
 	if err != nil {

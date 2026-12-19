@@ -15,6 +15,7 @@ type Config struct {
 	ProviderMode    string
 	HePaidBaseURL   string
 	HePaidSecretKey string
+	CronSecret      string
 }
 
 func Load() (Config, error) {
@@ -28,6 +29,7 @@ func Load() (Config, error) {
 		ProviderMode:    getenv("PROVIDER_MODE", "simulated"),
 		HePaidBaseURL:   os.Getenv("HEPAID_BASE_URL"),
 		HePaidSecretKey: os.Getenv("HEPAID_SECRET_KEY"),
+		CronSecret:      os.Getenv("CRON_SECRET"),
 	}
 
 	if cfg.DatabaseURL == "" {
@@ -36,6 +38,10 @@ func Load() (Config, error) {
 
 	if cfg.SessionSecret == "" {
 		return cfg, errors.New("SESSION_SECRET is required")
+	}
+
+	if cfg.CronSecret != "" && len(cfg.CronSecret) < 16 {
+		return cfg, errors.New("CRON_SECRET must be at least 16 characters")
 	}
 
 	return cfg, nil

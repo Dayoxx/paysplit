@@ -293,6 +293,8 @@ body.landing main { max-width: none; padding: 0; }
   .hero-platform { display: none; }
 }
 
+input[type="checkbox"] { width: auto; margin-right: 0.5rem; }
+
 /* Respect people who turn animations off. There are none yet, but later pages may add some. */
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
