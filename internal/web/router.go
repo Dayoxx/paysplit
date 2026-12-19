@@ -8,6 +8,7 @@ import (
 	"github.com/dayoxx/paysplit/internal/auth"
 	"github.com/dayoxx/paysplit/internal/beneficiary"
 	"github.com/dayoxx/paysplit/internal/kyc"
+	"github.com/dayoxx/paysplit/internal/notify"
 	"github.com/dayoxx/paysplit/internal/provider"
 	"github.com/dayoxx/paysplit/internal/rules"
 	"github.com/dayoxx/paysplit/internal/split"
@@ -23,6 +24,7 @@ type App struct {
 	Render        *Renderer
 	Runner        *split.Runner
 	Scheduler     *split.Scheduler
+	Mailer        *notify.Mailer
 	CronSecret    string
 	Simulated     bool
 	SecureCookies bool
@@ -36,6 +38,7 @@ type Options struct {
 	CronSecret    string
 	Provider      provider.Provider
 	Simulated     bool
+	Mailer        *notify.Mailer
 	Verifier      kyc.Verifier // nil if BYTID_API_KEY is not set
 }
 
@@ -69,6 +72,7 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 		Runner:        runner,
 		Scheduler:     &split.Scheduler{Runner: runner},
 		CronSecret:    opt.CronSecret,
+		Mailer:        opt.Mailer,
 	}
 	renderer.Simulated = opt.Simulated
 

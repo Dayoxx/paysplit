@@ -188,6 +188,14 @@ func (a *App) simulatePayIn(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, "/dashboard?msg=payin", http.StatusSeeOther)
+
+	if _, err := a.Runner.Run(ctx, u.ID, date, amount, "pay_in"); err != nil {
+		status, msg := runErrorMessage(err)
+		fail(status, "Your pay-in was added to your collection balance, but the split did not run. "+msg)
+		return
+	}
+	a.flushEmails(r.Context())
+	http.Redirect(w, r, "/dashboard?msg=payin", http.StatusSeeOther)
 }
 
 // runSplit splits the pay-ins that have not been split yet, using today as the pay date.
@@ -226,6 +234,14 @@ func (a *App) runSplit(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	http.Redirect(w, r, "/dashboard?msg=split", http.StatusSeeOther)
+
+	if _, err := a.Runner.Run(ctx, u.ID, today, total, "manual"); err != nil {
+		status, msg := runErrorMessage(err)
+		fail(status, msg)
+		return
+	}
+	a.flushEmails(r.Context())
+	http.Redirect(w, r, "/dashboard?msg=split", http.StatusSeeOther)
 }
 
 // retrySplit re-checks the pending transfers of one of the user's own runs.
@@ -251,6 +267,14 @@ func (a *App) retrySplit(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "internal error", http.StatusInternalServerError)
 		return
 	}
+	http.Redirect(w, r, "/dashboard?msg=retry", http.StatusSeeOther)
+
+	if _, err := a.Runner.Retry(r.Context(), id); err != nil {
+		log.Printf("retry split: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	a.flushEmails(r.Context())
 	http.Redirect(w, r, "/dashboard?msg=retry", http.StatusSeeOther)
 }
 

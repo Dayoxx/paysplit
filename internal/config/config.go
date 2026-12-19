@@ -6,16 +6,17 @@ import (
 )
 
 type Config struct {
-	Port            string
-	DatabaseURL     string
-	SessionSecret   string
-	AppBaseURL      string // public URL; https means cookies are marked Secure
-	BytidAPIKey     string
-	BytidBaseURL    string
-	ProviderMode    string
-	HePaidBaseURL   string
-	HePaidSecretKey string
-	CronSecret      string
+	Port                                                 string
+	DatabaseURL                                          string
+	SessionSecret                                        string
+	AppBaseURL                                           string // public URL; https means cookies are marked Secure
+	BytidAPIKey                                          string
+	BytidBaseURL                                         string
+	ProviderMode                                         string
+	HePaidBaseURL                                        string
+	HePaidSecretKey                                      string
+	CronSecret                                           string
+	SMTPHost, SMTPPort, SMTPUser, SMTPPassword, SMTPFrom string
 }
 
 func Load() (Config, error) {
@@ -30,6 +31,11 @@ func Load() (Config, error) {
 		HePaidBaseURL:   os.Getenv("HEPAID_BASE_URL"),
 		HePaidSecretKey: os.Getenv("HEPAID_SECRET_KEY"),
 		CronSecret:      os.Getenv("CRON_SECRET"),
+		SMTPHost:        os.Getenv("SMTP_HOST"),
+		SMTPPort:        getenv("SMTP_PORT", "587"),
+		SMTPUser:        getenv("SMTP_USER", "emailapikey"),
+		SMTPPassword:    os.Getenv("SMTP_PASSWORD"),
+		SMTPFrom:        os.Getenv("SMTP_FROM"),
 	}
 
 	if cfg.DatabaseURL == "" {

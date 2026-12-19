@@ -16,6 +16,7 @@ import (
 	"github.com/dayoxx/paysplit/internal/config"
 	"github.com/dayoxx/paysplit/internal/db"
 	"github.com/dayoxx/paysplit/internal/kyc"
+	"github.com/dayoxx/paysplit/internal/notify"
 	"github.com/dayoxx/paysplit/internal/provider"
 	"github.com/dayoxx/paysplit/internal/web"
 )
@@ -52,6 +53,21 @@ func main() {
 		log.Fatalf("PROVIDER_MODE must be simulated or hepaid, got %q", cfg.ProviderMode)
 	}
 
+	var mailer *notify.Mailer // stays nil, and no email is sent, if SMTP is not set up
+	if cfg.SMTPHost != "" && cfg.SMTPPassword != "" && cfg.SMTPFrom != "" {
+		mailer = &notify.Mailer{
+			DB: conn,
+			Sender: &notify.SMTPSender{
+				Host: cfg.SMTPHost, Port: cfg.SMTPPort, User: cfg.SMTPUser,
+				Password: cfg.SMTPPassword, From: cfg.SMTPFrom,
+			},
+			AppURL:    cfg.AppBaseURL,
+			Simulated: cfg.ProviderMode == "simulated",
+		}
+	} else {
+		log.Print("email is off: SMTP settings are incomplete")
+	}
+
 	handler, err := web.NewRouter(conn, web.Options{
 		SessionSecret: cfg.SessionSecret,
 		SecureCookies: strings.HasPrefix(cfg.AppBaseURL, "https://"),
@@ -61,6 +77,7 @@ func main() {
 		Provider:      prov,
 		Simulated:     cfg.ProviderMode == "simulated",
 		CronSecret:    cfg.CronSecret,
+		Mailer:        mailer,
 	})
 
 	if err != nil {
