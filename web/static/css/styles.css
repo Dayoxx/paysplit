@@ -1,15 +1,299 @@
-:root { --brand: #1a5f4a; --bg: #f6f7f6; --text: #1c1f1d; --muted: #5d6560; --danger: #b3261e; }
+/* ==========================================================================
+   PaySplit stylesheet
+   Everything you need to edit from Figma is in the two blocks at the top.
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. DESIGN TOKENS: replace these with the real values from Figma
+   -------------------------------------------------------------------------- */
+:root {
+  /* Colours */
+  --accent: #2aa1ff;
+  --accent-text: #ffffff;       /* text on top of the accent colour */
+  --bg: #f4f6f9;                /* page background (app pages) */
+  --surface: #ffffff;           /* cards and the top bar */
+  --text: #101828;
+  --muted: #667085;
+  --border: #e4e7ec;
+  --danger: #d92d20;
+  --danger-bg: #fef3f2;
+  --success: #12b76a;
+  --success-bg: #ecfdf3;
+  --warning: #f79009;
+  --warning-bg: #fffaeb;
+  --dark-bg: #050a12;           /* landing page background */
+  --dark-glow: #0b2a4a;         /* landing page glow behind the laptop */
+
+  /* Shape and type */
+  --radius: 12px;
+  --radius-small: 8px;
+  --font: Arial, Helvetica, system-ui, sans-serif;
+
+  /* Top bar (from Figma: 102px tall, 21px / 50px padding) */
+  --topbar-height: 102px;
+  --topbar-pad-y: 21px;
+  --topbar-pad-x: 50px;
+}
+
+/* --------------------------------------------------------------------------
+   2. LANDING PAGE HERO: values copied from Figma, as percentages
+   How to convert a Figma number:
+     left and width  =  value / FRAME_WIDTH  * 100
+     top             =  value / FRAME_HEIGHT * 100
+   The hero keeps the exact shape of the Figma frame, so these stay aligned.
+   -------------------------------------------------------------------------- */
+:root {
+  --frame-width: 1440;          /* Figma frame width, no unit */
+  --frame-height: 906;          /* Figma frame height, no unit */
+
+  /* Headline block */
+  --text-left: 4%;
+  --text-top: 28%;
+  --text-width: 36%;
+  --h1-size: 3.9vw;             /* scales with the screen; keep the "vw" */
+
+  /* hero-screen.png = the big laptop body, at the back */
+  --screen-left: 15.22%;
+  --screen-top: 35.78%;
+  --screen-width: 70.09%;
+
+  /* hero-laptop.png = the dashboard, in front, shrunk into the glass */
+  --laptop-left: 39.10%;
+  --laptop-top: 37.07%;
+  --laptop-width: 45.21%;
+
+  /* hero-platform.png = the dark ledge, in front of both */
+  --platform-left: 4.5%;
+  --platform-top: 89.8%;
+  --platform-width: 100.9%;
+}
+
+/* ==========================================================================
+   3. BASE
+   ========================================================================== */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
-.site-header { display: flex; justify-content: space-between; align-items: center; padding: 1rem 1.5rem; background: #fff; border-bottom: 1px solid #e2e5e2; }
-.brand { font-weight: 700; color: var(--brand); text-decoration: none; font-size: 1.2rem; }
-main { max-width: 28rem; margin: 2rem auto; padding: 0 1rem; }
-.card { background: #fff; padding: 1.5rem; border-radius: 12px; border: 1px solid #e2e5e2; }
+
+body {
+  margin: 0;
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.75rem; }
+/* p { margin: 0 0 1rem; } */
+a { color: var(--accent); }
+img { max-width: 100%; }
+
+main { max-width: 72rem; margin: 0 auto; padding: 2rem 1rem; }
+
+/* ==========================================================================
+   4. ACCESSIBILITY
+   ========================================================================== */
+.skip-link { position: absolute; left: -999px; top: 0; }
+.skip-link:focus {
+  left: 1rem; top: 1rem; z-index: 100;
+  background: #fff; color: #000;
+  padding: 0.5rem 1rem; border-radius: var(--radius-small);
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* ==========================================================================
+   5. TOP BAR
+   ========================================================================== */
+.topbar {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; justify-content: space-between; align-items: center;
+  min-height: var(--topbar-height);
+  padding: var(--topbar-pad-y) var(--topbar-pad-x);
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  display: flex; align-items: center; gap: 0.5rem;
+  font-weight: 600; font-size: 1.1rem;
+  color: inherit; text-decoration: none;
+}
+.logo-dot { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); }
+
+.tabs { display: flex; gap: 0.25rem; }
+.tabs a {
+  padding: 0.5rem 0.9rem; border-radius: var(--radius-small);
+  color: var(--muted); text-decoration: none;
+}
+.tabs a:hover { color: var(--text); background: var(--bg); }
+.tabs a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+.user, .top-actions { display: flex; align-items: center; gap: 1.25rem; }
+
+/* ==========================================================================
+   6. BUTTONS, FORMS, CARDS, ALERTS
+   ========================================================================== */
+.button {
+  display: inline-block;
+  padding: 0.7rem 1.25rem;
+  border: 0; border-radius: var(--radius-small);
+  background: var(--accent); color: var(--accent-text);
+  font: inherit; font-weight: 600; text-decoration: none;
+  cursor: pointer;
+}
+.button:hover { filter: brightness(0.95); }
+.button-large { padding: 0.9rem 1.75rem; font-size: 1.05rem; }
+.button-secondary {
+  background: transparent; color: var(--accent);
+  border: 1px solid var(--accent);
+}
+.button-danger { background: var(--danger); }
+.button[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+form .button { width: 100%; margin-top: 1.25rem; }
+
+.link-button {
+  background: none; border: 0; padding: 0;
+  color: var(--accent); font: inherit;
+  text-decoration: underline; cursor: pointer;
+}
+
+.card {
+  background: var(--surface);
+  padding: 1.5rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+}
+.card-narrow { max-width: 28rem; margin: 2rem auto; }
+.sim-banner { margin: 0; padding: 0.5rem 1rem; text-align: center; font-size: 0.9rem; background: var(--warning-bg); color: var(--warning); }
+
 label { display: block; margin-top: 1rem; font-weight: 600; }
-input { width: 100%; padding: 0.65rem; margin-top: 0.25rem; border: 1px solid #b9beb9; border-radius: 8px; font: inherit; }
-input:focus-visible, .button:focus-visible, .link-button:focus-visible, a:focus-visible { outline: 3px solid #7ab8a5; outline-offset: 2px; }
-.button { width: 100%; margin-top: 1.25rem; padding: 0.75rem; border: 0; border-radius: 8px; background: var(--brand); color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-.link-button { background: none; border: 0; color: var(--brand); font: inherit; cursor: pointer; text-decoration: underline; }
-.alert { background: #fdecea; color: var(--danger); padding: 0.75rem; border-radius: 8px; }
+input, select, textarea {
+  width: 100%;
+  padding: 0.65rem; margin-top: 0.25rem;
+  border: 1px solid var(--border); border-radius: var(--radius-small);
+  background: #fff; color: var(--text);
+  font: inherit;
+}
+
+.alert {
+  background: var(--danger-bg); color: var(--danger);
+  padding: 0.75rem 1rem; border-radius: var(--radius-small);
+}
+.alert-success { background: var(--success-bg); color: var(--success); }
+
 .hint { color: var(--muted); font-size: 0.9rem; }
-a { color: var(--brand); }
+
+/* ==========================================================================
+   7. HELPERS FOR THE APP PAGES (dashboard, rules, history)
+   ========================================================================== */
+.stack > * + * { margin-top: 1rem; }
+.grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); }
+.page-title { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+
+.stat-label { color: var(--muted); font-size: 0.9rem; }
+.stat-value { font-size: 1.75rem; font-weight: 700; }
+
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 0.75rem; text-align: left; border-bottom: 1px solid var(--border); }
+th { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+
+.badge {
+  display: inline-block; padding: 0.15rem 0.6rem;
+  border-radius: 999px; font-size: 0.8rem; font-weight: 600;
+  background: var(--bg); color: var(--muted);
+}
+.badge-success { background: var(--success-bg); color: var(--success); }
+.badge-danger  { background: var(--danger-bg);  color: var(--danger); }
+.badge-warning { background: var(--warning-bg); color: var(--warning); }
+
+.empty { text-align: center; padding: 2.5rem 1rem; color: var(--muted); }
+.empty h2 { color: var(--text); }
+
+/* ==========================================================================
+   8. LANDING PAGE
+   ========================================================================== */
+body.landing { background: var(--dark-bg); color: #fff; }
+
+/* The top bar floats over the hero instead of pushing it down */
+body.landing .topbar {
+  position: absolute; left: 0; right: 0; top: 0;
+  background: transparent; border-bottom: 0;
+}
+body.landing main { max-width: none; padding: 0; }
+.login-link { color: #fff; text-decoration: none; }
+
+/* The hero has the same shape as the Figma frame */
+.hero {
+  position: relative; overflow: hidden;
+  width: 100%;
+  aspect-ratio: var(--frame-width) / var(--frame-height);
+  background: radial-gradient(ellipse at 75% 60%, var(--dark-glow) 0%, var(--dark-bg) 60%);
+}
+
+.hero-text {
+  position: absolute; z-index: 3;
+  left: var(--text-left); top: var(--text-top); width: var(--text-width);
+}
+.hero h1 {
+  margin: 0 0 1.25rem;
+  font-size: var(--h1-size); line-height: 1.1; font-weight: 400;
+}
+/* .hero p { max-width: 30rem; margin: 0 0 1.75rem; color: #c7ccd4; } */
+
+.hero-visual { position: absolute; inset: 0; pointer-events: none; }
+.hero-visual img { position: absolute; display: block; max-width: none; height: auto; }
+
+.hero-laptop {
+  z-index: 2;
+  left: var(--laptop-left);
+  top: var(--laptop-top);
+  width: var(--laptop-width);
+}
+
+.hero-screen {
+  z-index: 1;
+  left: var(--screen-left);
+  top: var(--screen-top);
+  width: var(--screen-width);
+}
+
+.hero-platform {
+  z-index: 3;
+  left: var(--platform-left);
+  top: var(--platform-top);
+  width: var(--platform-width);
+}
+
+/* ==========================================================================
+   9. SMALL SCREENS
+   ========================================================================== */
+@media (max-width: 800px) {
+  .topbar { padding: 16px 20px; min-height: 0; flex-wrap: wrap; gap: 0.75rem; }
+  .tabs { order: 3; width: 100%; overflow-x: auto; }
+
+  body.landing .topbar { position: static; background: var(--dark-bg); }
+  .hero { aspect-ratio: auto; padding: 2rem 20px 0; }
+  .hero-text { position: static; width: auto; }
+  .hero h1 { font-size: 2.4rem; }
+  .hero-visual { position: static; margin-top: 2rem; }
+  .hero-visual img { position: static; width: 100%; }
+  .hero-platform { display: none; }
+}
+
+/* Respect people who turn animations off. There are none yet, but later pages may add some. */
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}

@@ -1,7 +1,124 @@
 {{define "content"}}
-<section class="card">
-  <h1>Hello, {{.User.FullName}}</h1>
-  <p>You are logged in as {{.User.Email}}.</p>
-  <p class="hint">Your balances, rules and history will appear here.</p>
-</section>
+<div class="page-title"><h1>Hello, {{.User.FullName}}</h1></div>
+
+{{if .Data.Notice}}<p class="alert alert-success" role="status">{{.Data.Notice}}</p>{{end}}
+{{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
+
+<div class="stack">
+
+  {{if ne .Data.KYC.Status "verified"}}
+  <section class="card">
+    <h2>Verify your identity</h2>
+    {{if eq .Data.KYC.Status "pending"}}
+      <p>Your BVN matched. One step is left before you can send money: the liveness check.</p>
+      {{if .Simulated}}
+        <form method="post" action="/kyc/sandbox-verify">
+          <button type="submit" class="button">Pass the liveness check (sandbox)</button>
+        </form>
+        <p class="hint">Sandbox shortcut: the live face check is not connected yet.</p>
+      {{else}}
+        <a class="button" href="/kyc">Continue verification</a>
+      {{end}}
+    {{else}}
+      <p>You can set up rules and beneficiaries now, but you must verify before any money is sent.</p>
+      <a class="button" href="/kyc">Verify now</a>
+    {{end}}
+  </section>
+  {{end}}
+
+  <div class="grid">
+    <section class="card">
+      <p class="stat-label">Collection account</p>
+      <p class="stat-value">{{naira .Data.Collection}}</p>
+      <p class="hint">Salary lands here, then it is split.</p>
+    </section>
+    <section class="card">
+      <p class="stat-label">Savings wallet</p>
+      <p class="stat-value">{{naira .Data.Savings}}</p>
+    </section>
+    <section class="card">
+      <p class="stat-label">Next pay date</p>
+      <p class="stat-value">{{.Data.NextPayDate}}</p>
+    </section>
+  </div>
+
+  <section class="card">
+    <h2>Split your money</h2>
+    {{if .Simulated}}
+    <form method="post" action="/pay-in">
+      <h3>Simulate a salary pay-in</h3>
+      <label for="amount">Amount (₦)</label>
+      <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" required
+             aria-describedby="payin-hint" value="{{.Form.amount}}">
+      <label for="date">Pay date</label>
+      <input id="date" name="date" type="date" required value="{{if .Form.date}}{{.Form.date}}{{else}}{{.Data.Today}}{{end}}">
+      <p id="payin-hint" class="hint">Credits your collection account, then splits that amount with your rules. Each pay date can only be split once.</p>
+      <button type="submit" class="button">Receive pay-in and split</button>
+    </form>
+    {{end}}
+    <form method="post" action="/split/run">
+      <h3>Run a split now</h3>
+      <p class="hint">Splits your whole collection balance using your rules. Allowed once per day.</p>
+      <button type="submit" class="button button-secondary">Run split now</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Recent splits</h2>
+    {{if not .Data.Runs}}
+      <div class="empty">
+        <h3>No splits yet</h3>
+        <p>Add <a href="/rules">rules</a> and <a href="/beneficiaries">beneficiaries</a>, then run a split.</p>
+      </div>
+    {{else}}
+      {{range .Data.Runs}}
+      <div class="stack">
+        <h3>{{.Date}} · {{naira .Total}} <span class="badge {{.BadgeClass}}">{{.Label}}</span></h3>
+        <p class="hint">{{.Trigger}} split</p>
+        <div class="table-wrap">
+          <table>
+            <caption class="visually-hidden">Transfers in the split of {{.Date}}</caption>
+            <thead><tr><th scope="col">Sent to</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+            <tbody>
+              {{range .Transfers}}
+              <tr>
+                <td>{{.Name}}</td>
+                <td>{{naira .Amount}}</td>
+                <td>
+                  <span class="badge {{.BadgeClass}}">{{.Label}}</span>
+                  {{if .Reason}}<br><span class="hint">{{.Reason}}. The money went back to your collection account.</span>{{end}}
+                </td>
+              </tr>
+              {{end}}
+            </tbody>
+          </table>
+        </div>
+        {{if .HasPending}}
+        <form method="post" action="/splits/{{.ID}}/retry">
+          <button type="submit" class="button button-secondary">Check pending transfers</button>
+        </form>
+        {{end}}
+      </div>
+      {{end}}
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Notifications{{if .Data.UnreadCount}} ({{.Data.UnreadCount}} new){{end}}</h2>
+    {{if not .Data.Notifications}}
+      <div class="empty"><h3>Nothing yet</h3><p>You will be told here when a split completes or a transfer fails.</p></div>
+    {{else}}
+      <ul>
+        {{range .Data.Notifications}}
+        <li>{{if .Unread}}<strong>{{.Title}}</strong>{{else}}{{.Title}}{{end}}: {{.Body}} <span class="hint">{{.When}}</span></li>
+        {{end}}
+      </ul>
+      {{if .Data.UnreadCount}}
+      <form method="post" action="/notifications/read">
+        <button type="submit" class="button button-secondary">Mark all as read</button>
+      </form>
+      {{end}}
+    {{end}}
+  </section>
+</div>
 {{end}}

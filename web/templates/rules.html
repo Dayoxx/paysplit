@@ -1,0 +1,93 @@
+{{define "content"}}
+<div class="page-title"><h1>Split rules</h1></div>
+
+{{if .Data.Notice}}<p class="alert alert-success" role="status">{{.Data.Notice}}</p>{{end}}
+{{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
+
+<div class="stack">
+  <section class="card">
+    <h2>Add a rule</h2>
+    <p class="hint">Each rule sends a fixed amount, a percentage of the pay-in, or both. Anything not allocated stays in your collection account.</p>
+    <form method="post" action="/rules">
+      <label for="destination">Send to</label>
+      <select id="destination" name="destination" required>
+        <option value="savings"{{if eq .Form.destination "savings"}} selected{{end}}>My savings wallet</option>
+        {{range .Data.Beneficiaries}}
+        <option value="{{.ID}}"{{if eq $.Form.destination (printf "%d" .ID)}} selected{{end}}>{{.Name}} ({{.Masked}})</option>
+        {{end}}
+      </select>
+      {{if not .Data.Beneficiaries}}<p class="hint">To pay someone else, <a href="/beneficiaries">add a beneficiary</a> first.</p>{{end}}
+
+      <label for="fixed">Fixed amount (₦, optional)</label>
+      <input id="fixed" name="fixed" type="text" inputmode="decimal" autocomplete="off" value="{{.Form.fixed}}">
+
+      <label for="percent">Percentage of the pay-in (%, optional)</label>
+      <input id="percent" name="percent" type="text" inputmode="decimal" autocomplete="off"
+             aria-describedby="pct-hint" value="{{.Form.percent}}">
+      <p id="pct-hint" class="hint">{{percent .Data.UsedBps}} of each pay-in is already allocated by percentage.</p>
+
+      <button type="submit" class="button">Add rule</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Your rules</h2>
+    {{if not .Data.Rules}}
+      <div class="empty">
+        <h3>No rules yet</h3>
+        <p>Add a rule to tell PaySplit where your salary should go.</p>
+      </div>
+    {{else}}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Your split rules</caption>
+          <thead>
+            <tr><th scope="col">Send to</th><th scope="col">Fixed amount</th><th scope="col">Percentage</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            {{range .Data.Rules}}
+            <tr>
+              <td>{{.Name}}</td>
+              <td>{{if gt .Fixed 0}}{{naira .Fixed}}{{else}}–{{end}}</td>
+              <td>{{if gt .BasisPoints 0}}{{percent .BasisPoints}}{{else}}–{{end}}</td>
+              <td>
+                <form method="post" action="/rules/{{.ID}}/delete">
+                  <button type="submit" class="link-button" aria-label="Remove the rule for {{.Name}}">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    {{end}}
+  </section>
+
+  <section class="card">
+    <h2>Try it</h2>
+    <p class="hint">See how a pay-in would be split. This uses the same calculation as the real split.</p>
+    <form method="get" action="/rules">
+      <label for="preview">Pay-in amount (₦)</label>
+      <input id="preview" name="preview" type="text" inputmode="decimal" autocomplete="off" value="{{.Data.PreviewAmount}}">
+      <button type="submit" class="button">Show split</button>
+    </form>
+
+    {{with .Data.Preview}}
+      {{if .Error}}
+        <p class="alert" role="alert">{{.Error}}</p>
+      {{else}}
+        <div class="table-wrap">
+          <table>
+            <caption>A pay-in of {{naira .Total}} would be split like this</caption>
+            <thead><tr><th scope="col">Send to</th><th scope="col">Amount</th></tr></thead>
+            <tbody>
+              {{range .Lines}}<tr><td>{{.Name}}</td><td>{{naira .Amount}}</td></tr>{{end}}
+              <tr><td><strong>Stays in your collection account</strong></td><td><strong>{{naira .Leftover}}</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      {{end}}
+    {{end}}
+  </section>
+</div>
+{{end}}

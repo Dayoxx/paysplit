@@ -1,0 +1,60 @@
+{{define "content"}}
+<div class="page-title"><h1>Beneficiaries</h1></div>
+
+{{if .Data.Notice}}<p class="alert alert-success" role="status">{{.Data.Notice}}</p>{{end}}
+{{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
+
+<div class="stack">
+  <section class="card">
+    <h2>Add a beneficiary</h2>
+    <form method="post" action="/beneficiaries">
+      <label for="name">Account name</label>
+      <input id="name" name="name" type="text" required maxlength="100" value="{{.Form.name}}">
+
+      <label for="bank_code">Bank code</label>
+      <input id="bank_code" name="bank_code" type="text" inputmode="numeric" pattern="[0-9]{3,6}"
+             maxlength="6" required aria-describedby="bank-hint" value="{{.Form.bank_code}}">
+      <p id="bank-hint" class="hint">The numeric code of the bank. A bank list will replace this field.</p>
+
+      <label for="account_number">Account number</label>
+      <input id="account_number" name="account_number" type="text" inputmode="numeric"
+             pattern="[0-9]{10}" maxlength="10" required value="{{.Form.account_number}}">
+
+      <button type="submit" class="button">Add beneficiary</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <h2>Your beneficiaries</h2>
+    {{if not .Data.Items}}
+      <div class="empty">
+        <h3>No beneficiaries yet</h3>
+        <p>Add the people you want to send part of your salary to.</p>
+      </div>
+    {{else}}
+      <div class="table-wrap">
+        <table>
+          <caption class="visually-hidden">Your beneficiaries</caption>
+          <thead>
+            <tr><th scope="col">Name</th><th scope="col">Bank code</th><th scope="col">Account</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+          </thead>
+          <tbody>
+            {{range .Data.Items}}
+            <tr>
+              <td>{{.Name}}</td>
+              <td>{{.BankCode}}</td>
+              <td>{{.Masked}}</td>
+              <td>
+                <form method="post" action="/beneficiaries/{{.ID}}/archive">
+                  <button type="submit" class="link-button" aria-label="Remove {{.Name}}">Remove</button>
+                </form>
+              </td>
+            </tr>
+            {{end}}
+          </tbody>
+        </table>
+      </div>
+    {{end}}
+  </section>
+</div>
+{{end}}

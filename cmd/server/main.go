@@ -15,6 +15,8 @@ import (
 
 	"github.com/dayoxx/paysplit/internal/config"
 	"github.com/dayoxx/paysplit/internal/db"
+	"github.com/dayoxx/paysplit/internal/kyc"
+	"github.com/dayoxx/paysplit/internal/provider"
 	"github.com/dayoxx/paysplit/internal/web"
 )
 
@@ -32,11 +34,32 @@ func main() {
 	}
 	defer conn.Close()
 
+	var verifier kyc.Verifier // stays nil, and the page says "not available", if no key is set
+	if cfg.BytidAPIKey != "" {
+		verifier = kyc.NewBytid(cfg.BytidBaseURL, cfg.BytidAPIKey)
+	}
+
+	var prov provider.Provider
+	switch cfg.ProviderMode {
+	case "simulated":
+		prov = &provider.Simulator{DB: conn}
+	case "hepaid":
+		if cfg.HePaidBaseURL == "" || cfg.HePaidSecretKey == "" {
+			log.Fatal("PROVIDER_MODE=hepaid needs HEPAID_BASE_URL and HEPAID_SECRET_KEY")
+		}
+		prov = provider.NewHePaid(cfg.HePaidBaseURL, cfg.HePaidSecretKey)
+	default:
+		log.Fatalf("PROVIDER_MODE must be simulated or hepaid, got %q", cfg.ProviderMode)
+	}
+
 	handler, err := web.NewRouter(conn, web.Options{
 		SessionSecret: cfg.SessionSecret,
 		SecureCookies: strings.HasPrefix(cfg.AppBaseURL, "https://"),
 		TemplateDir:   "web/templates",
 		StaticDir:     "web/static",
+		Verifier:      verifier,
+		Provider:      prov,
+		Simulated:     cfg.ProviderMode == "simulated",
 	})
 
 	if err != nil {

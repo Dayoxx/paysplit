@@ -309,7 +309,7 @@ func (r *Runner) sendOne(ctx context.Context, p pendingTransfer) error {
 			`UPDATE transfers SET status = 'success', provider_reference = $2, updated_at = now()
 			 WHERE id = $1 AND status = 'pending'`, p.ID, res.ProviderReference)
 		return err
-	case provider.StatusFailed:
+	case provider.StatusFailed, provider.StatusReversed:
 		return r.markFailed(ctx, p, res.FailureReason)
 	default:
 		return nil // the provider is still processing it

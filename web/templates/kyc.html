@@ -1,0 +1,38 @@
+{{define "content"}}
+<section class="card card-narrow">
+  <h1>Verify your identity</h1>
+  {{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
+
+  {{if eq .Data.Status "verified"}}
+    <p class="alert alert-success" role="status">Your identity is verified. You can send money.</p>
+    <a class="button" href="/dashboard">Go to dashboard</a>
+
+  {{else if eq .Data.Status "pending"}}
+    <p class="alert alert-success" role="status">Your BVN was checked and matches.</p>
+    <p>One step left: a quick face check to confirm it is really you.</p>
+
+  {{else}}
+    {{if eq .Data.Status "failed"}}
+      <p class="alert" role="alert">We could not match those details to a BVN. Check them and try again.</p>
+    {{end}}
+    <p>You can set up rules and beneficiaries now, but you must verify before any money is sent.</p>
+    <form method="post" action="/kyc">
+      <label for="first_name">First name (as on your BVN)</label>
+      <input id="first_name" name="first_name" type="text" autocomplete="given-name" required value="{{.Form.first_name}}">
+
+      <label for="last_name">Last name (as on your BVN)</label>
+      <input id="last_name" name="last_name" type="text" autocomplete="family-name" required value="{{.Form.last_name}}">
+
+      <label for="dob">Date of birth</label>
+      <input id="dob" name="dob" type="date" autocomplete="bday" required value="{{.Form.dob}}">
+
+      <label for="id_number">BVN</label>
+      <input id="id_number" name="id_number" type="text" inputmode="numeric"
+             pattern="[0-9]{11}" maxlength="11" autocomplete="off" required aria-describedby="id-hint">
+      <p id="id-hint" class="hint">11 digits. We check it with our verification partner and do not store it.</p>
+
+      <button type="submit" class="button">Verify</button>
+    </form>
+  {{end}}
+</section>
+{{end}}

@@ -10,9 +10,10 @@ import (
 type Status string
 
 const (
-	StatusSuccess Status = "success"
-	StatusPending Status = "pending"
-	StatusFailed  Status = "failed"
+	StatusSuccess  Status = "success"
+	StatusPending  Status = "pending"
+	StatusFailed   Status = "failed"
+	StatusReversed Status = "reversed" // the bank returned the money after it was sent
 )
 
 // ErrNotFound means the provider has no transfer with that reference.

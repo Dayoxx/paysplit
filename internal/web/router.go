@@ -6,13 +6,23 @@ import (
 	"time"
 
 	"github.com/dayoxx/paysplit/internal/auth"
+	"github.com/dayoxx/paysplit/internal/beneficiary"
+	"github.com/dayoxx/paysplit/internal/kyc"
+	"github.com/dayoxx/paysplit/internal/provider"
+	"github.com/dayoxx/paysplit/internal/rules"
+	"github.com/dayoxx/paysplit/internal/split"
 )
 
 // App holds what every handler needs.
 type App struct {
 	DB            *sql.DB
 	Auth          *auth.Service
+	KYC           *kyc.Service
+	Beneficiaries *beneficiary.Service
+	Rules         *rules.Service
 	Render        *Renderer
+	Runner        *split.Runner
+	Simulated     bool
 	SecureCookies bool
 }
 
@@ -21,6 +31,9 @@ type Options struct {
 	SecureCookies bool
 	TemplateDir   string
 	StaticDir     string
+	Provider      provider.Provider
+	Simulated     bool
+	Verifier      kyc.Verifier // nil if BYTID_API_KEY is not set
 }
 
 func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
@@ -28,6 +41,12 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 	if err != nil {
 		return nil, err
 	}
+
+	retryAfter := time.Minute
+	if opt.Simulated {
+		retryAfter = 5 * time.Second
+	}
+
 	a := &App{
 		DB: conn,
 		Auth: &auth.Service{
@@ -35,9 +54,15 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 			Secret:     []byte(opt.SessionSecret),
 			SessionTTL: 7 * 24 * time.Hour,
 		},
+		KYC:           &kyc.Service{DB: conn, Verifier: opt.Verifier},
+		Beneficiaries: &beneficiary.Service{DB: conn},
+		Rules:         &rules.Service{DB: conn},
+		Runner:        &split.Runner{DB: conn, Provider: opt.Provider, RetryAfter: retryAfter},
 		Render:        renderer,
 		SecureCookies: opt.SecureCookies,
+		Simulated:     opt.Simulated,
 	}
+	renderer.Simulated = opt.Simulated
 
 	mux := http.NewServeMux()
 
@@ -50,9 +75,7 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 	})
 	mux.Handle("GET /static/", http.StripPrefix("/static/", http.FileServer(http.Dir(opt.StaticDir))))
 
-	mux.HandleFunc("GET /{$}", func(w http.ResponseWriter, r *http.Request) {
-		http.Redirect(w, r, "/dashboard", http.StatusSeeOther)
-	})
+	mux.HandleFunc("GET /{$}", a.landing)
 
 	// Public pages
 	mux.HandleFunc("GET /signup", a.showSignup)
@@ -63,6 +86,21 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 
 	// Pages that need a logged-in user
 	mux.Handle("GET /dashboard", a.RequireLogin(a.dashboard))
+	mux.Handle("POST /split/run", a.RequireLogin(a.requireKYC(a.runSplit)))
+	mux.Handle("POST /splits/{id}/retry", a.RequireLogin(a.retrySplit))
+	mux.Handle("POST /notifications/read", a.RequireLogin(a.markNotificationsRead))
+	if opt.Simulated {
+		mux.Handle("POST /pay-in", a.RequireLogin(a.requireKYC(a.simulatePayIn)))
+		mux.Handle("POST /kyc/sandbox-verify", a.RequireLogin(a.sandboxLiveness))
+	}
+	mux.Handle("GET /kyc", a.RequireLogin(a.showKYC))
+	mux.Handle("POST /kyc", a.RequireLogin(a.submitKYC))
+	mux.Handle("GET /beneficiaries", a.RequireLogin(a.showBeneficiaries))
+	mux.Handle("POST /beneficiaries", a.RequireLogin(a.addBeneficiary))
+	mux.Handle("POST /beneficiaries/{id}/archive", a.RequireLogin(a.archiveBeneficiary))
+	mux.Handle("GET /rules", a.RequireLogin(a.showRules))
+	mux.Handle("POST /rules", a.RequireLogin(a.addRule))
+	mux.Handle("POST /rules/{id}/delete", a.RequireLogin(a.deleteRule))
 
 	return a.CSRF(mux), nil
 }

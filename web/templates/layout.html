@@ -4,17 +4,30 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Title}} · PaySplit</title>
-  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/styles.css">
 </head>
-<body>
-  <header class="site-header">
-    <a class="brand" href="/">PaySplit</a>
+<body class="{{.Theme}}">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="logo-dot" aria-hidden="true"></span>Paysplit</a>
     {{if .User}}
-    <form method="post" action="/logout">
-      <button type="submit" class="link-button">Log out</button>
-    </form>
+       <nav class="tabs" aria-label="Main">
+       <a href="/dashboard"{{if eq .Active "dashboard"}} aria-current="page"{{end}}>Overview</a>
+       <a href="/beneficiaries"{{if eq .Active "beneficiaries"}} aria-current="page"{{end}}>Beneficiaries</a>
+       <a href="/rules"{{if eq .Active "rules"}} aria-current="page"{{end}}>Split rules</a>
+      </nav>
+      <div class="user">
+        <span>{{.User.FullName}}</span>
+        <form method="post" action="/logout"><button type="submit" class="link-button">Log out</button></form>
+      </div>
+    {{else if eq .Theme "landing"}}
+      <div class="top-actions">
+        <a class="login-link" href="/login">Login →</a>
+        <a class="button" href="/signup">Get Started →</a>
+      </div>
     {{end}}
   </header>
+  {{if .Simulated}}<p class="sim-banner" role="status">Simulated payments: no real money moves.</p>{{end}}
   <main id="main">
     {{template "content" .}}
   </main>

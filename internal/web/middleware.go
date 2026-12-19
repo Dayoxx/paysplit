@@ -8,6 +8,7 @@ import (
 	"net/url"
 
 	"github.com/dayoxx/paysplit/internal/auth"
+	"github.com/dayoxx/paysplit/internal/kyc"
 )
 
 type userKey struct{}
@@ -65,4 +66,22 @@ func (a *App) CSRF(next http.Handler) http.Handler {
 		}
 		next.ServeHTTP(w, r)
 	})
+}
+
+// requireKYC sends users who are not yet verified to the verification page.
+// Use it inside RequireLogin on every route that sends money.
+func (a *App) requireKYC(next http.HandlerFunc) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		rec, err := a.KYC.Get(r.Context(), userFrom(r).ID)
+		if err != nil {
+			log.Printf("kyc check: %v", err)
+			http.Error(w, "internal error", http.StatusInternalServerError)
+			return
+		}
+		if rec.Status != kyc.StatusVerified {
+			http.Redirect(w, r, "/kyc?needed=1", http.StatusSeeOther)
+			return
+		}
+		next(w, r)
+	}
 }
