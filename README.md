@@ -4,7 +4,7 @@ PaySplit automatically routes a user's incoming salary to savings and to other p
 
 > **Example:** a user earns ₦600,000 a month and sets rules: 10% to one destination, ₦100,000 to their mother, ₦50,000 to their brother, ₦200,000 to savings. Each pay cycle PaySplit sends each amount to the right place and keeps a record of every movement.
 
-- **Live app:** `<add your live URL here>`
+- **Live app:** `https://paysplit-ka63.onrender.com`
 - **Demo video (3-5 min):** `<add your video link here>`
 - **Tool-choice writeup:** [docs/tool-choices.md](docs/tool-choices.md)
 - **How the money flows:** [docs/how-money-flows.md](docs/how-money-flows.md)
