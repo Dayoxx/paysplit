@@ -277,25 +277,249 @@ body.landing main { max-width: none; padding: 0; }
   width: var(--platform-width);
 }
 
-/* ==========================================================================
-   9. SMALL SCREENS
-   ========================================================================== */
-@media (max-width: 800px) {
-  .topbar { padding: 16px 20px; min-height: 0; flex-wrap: wrap; gap: 0.75rem; }
-  .tabs { order: 3; width: 100%; overflow-x: auto; }
 
-  body.landing .topbar { position: static; background: var(--dark-bg); }
-  .hero { aspect-ratio: auto; padding: 2rem 20px 0; }
-  .hero-text { position: static; width: auto; }
-  .hero h1 { font-size: 2.4rem; }
-  .hero-visual { position: static; margin-top: 2rem; }
-  .hero-visual img { position: static; width: 100%; }
-  .hero-platform { display: none; }
+/* ==========================================================================
+   9. RESPONSIVE DESIGN
+   ========================================================================== */
+
+/* TABLET: 601px - 1024px */
+@media (min-width: 601px) and (max-width: 1024px) {
+
+  .topbar {
+    min-height: 76px;
+    padding: 16px 28px;
+    gap: 1rem;
+  }
+
+  .tabs {
+    gap: 0.15rem;
+  }
+
+  .tabs a {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.9rem;
+  }
+
+  .user,
+  .top-actions {
+    gap: 0.75rem;
+  }
+
+  main {
+    padding: 1.5rem;
+  }
+
+  .card-narrow {
+    width: min(100%, 28rem);
+    margin: 2rem auto;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+  }
+
+  .hero-text {
+    width: 40%;
+  }
+
+  .button-large {
+    padding: 0.8rem 1.3rem;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-input[type="checkbox"] { width: auto; margin-right: 0.5rem; }
 
-/* Respect people who turn animations off. There are none yet, but later pages may add some. */
-@media (prefers-reduced-motion: reduce) {
-  * { animation: none !important; transition: none !important; }
+/* MOBILE: 600px and below */
+@media (max-width: 600px) {
+
+  body {
+    font-size: 15px;
+  }
+
+  main {
+    padding: 1rem;
+  }
+
+  /* Navigation */
+  .topbar {
+    position: sticky;
+    top: 0;
+    min-height: auto;
+    padding: 14px 16px;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .brand {
+    font-size: 1rem;
+  }
+
+  .logo-dot {
+    width: 18px;
+    height: 18px;
+  }
+
+  .tabs {
+    order: 3;
+    width: 100%;
+    gap: 0.25rem;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .tabs a {
+    flex-shrink: 0;
+    padding: 0.5rem 0.7rem;
+    font-size: 0.85rem;
+  }
+
+  .user,
+  .top-actions {
+    gap: 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  /* Cards and forms */
+  .card {
+    padding: 1.1rem;
+    border-radius: 10px;
+  }
+
+  .card-narrow {
+    width: 100%;
+    max-width: 28rem;
+    margin: 1rem auto;
+  }
+
+  h1 {
+    font-size: 1.65rem;
+  }
+
+  label {
+    margin-top: 0.85rem;
+  }
+
+  input,
+  select,
+  textarea {
+    padding: 0.75rem;
+    font-size: 16px;
+  }
+
+  .button {
+    padding: 0.8rem 1rem;
+  }
+
+  .button-large {
+    width: 100%;
+    padding: 0.85rem 1rem;
+    font-size: 1rem;
+  }
+
+  /* Dashboard and app pages */
+  .page-title {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  table {
+    min-width: 500px;
+  }
+
+  th,
+  td {
+    padding: 0.6rem;
+    font-size: 0.85rem;
+  }
+
+  /* Landing page */
+  body.landing .topbar {
+    position: static;
+    background: var(--dark-bg);
+  }
+
+  body.landing main {
+    padding: 0;
+  }
+
+  .hero {
+    aspect-ratio: auto;
+    min-height: auto;
+    padding: 3rem 20px 1rem;
+  }
+
+  .hero-text {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 100%;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 8vw, 2.7rem);
+    line-height: 1.12;
+  }
+
+  .hero-visual {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    aspect-ratio: 1.2 / 1;
+    margin-top: 2rem;
+  }
+
+  /* Preserve the layered laptop composition */
+  .hero-visual img {
+    position: absolute;
+    height: auto;
+    max-width: none;
+  }
+
+  .hero-screen {
+    left: 0;
+    top: 12%;
+    width: 100%;
+  }
+
+  .hero-laptop {
+    left: 25%;
+    top: 14%;
+    width: 65%;
+  }
+
+  .hero-platform {
+    display: none;
+  }
+
+  .hero p {
+    max-width: 100%;
+  }
+
+  .login-link {
+    font-size: 0.9rem;
+  }
+
 }
