@@ -64,10 +64,10 @@ Everything else in the code is ordinary web development. These five ideas are wh
 | Web | `net/http` + `html/template` | No framework to learn; pages are rendered on the server |
 | Database | PostgreSQL | Constraints and transactions protect the money logic |
 | Styling | Plain CSS | One stylesheet, easy to match the Figma |
-| Payments | HePaid sandbox | Dedicated accounts and transfers in test mode |
-| KYC | Dojah sandbox | BVN/NIN lookup and liveness check |
+| Payments | Simulator | Dedicated accounts and transfers in test mode |
+| KYC | Bytid sandbox | BVN/NIN lookup and liveness check |
 | Email | ZeptoMail (SMTP) | Transactional email for notifications |
-| Hosting | `<your host>` free tier | Free live URL |
+| Hosting | `Render` free tier | Free live URL |
 
 The full reasoning is in [docs/tool-choices.md](docs/tool-choices.md).
 
@@ -135,8 +135,8 @@ Set these in `.env` locally and in your host's settings in production. **Never c
 | `SESSION_SECRET` | Long random string used to sign session cookies |
 | `HEPAID_BASE_URL` | HePaid API base URL (from their docs) |
 | `HEPAID_SECRET_KEY` | HePaid test secret key |
-| `DOJAH_APP_ID` | Dojah sandbox app ID |
-| `DOJAH_SECRET_KEY` | Dojah sandbox secret key |
+| `BYTID_API_KEY` | Bytid sandbox app ID |
+| `SECRET_KEY` | Bytid sandbox secret key |
 | `SMTP_HOST` | `smtp.zeptomail.com` |
 | `SMTP_PORT` | `587` (TLS) or `465` (SSL) |
 | `SMTP_USER` | SMTP username |
