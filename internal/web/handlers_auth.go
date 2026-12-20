@@ -29,11 +29,11 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 		page.Error = ve.Msg
 		a.Render.Render(w, http.StatusUnprocessableEntity, "signup.html", page)
 	case errors.Is(err, auth.ErrEmailTaken):
-		page.Error = "An account with this email already exists. Try logging in."
+		page.Error = "An account with this email already exists. Try logging in Again."
 		a.Render.Render(w, http.StatusConflict, "signup.html", page)
 	case err != nil:
 		log.Printf("signup: %v", err)
-		page.Error = "Something went wrong. Please try again."
+		page.Error = "Something went wrong, Please try again."
 		a.Render.Render(w, http.StatusInternalServerError, "signup.html", page)
 	default:
 		if err := a.startSession(w, r, user.ID); err != nil {
