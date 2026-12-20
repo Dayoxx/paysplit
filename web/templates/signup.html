@@ -1,22 +1,59 @@
 {{define "content"}}
 <section class="card card-narrow">
   <h1>Create your account</h1>
-  {{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
+
+  {{if .Error}}
+    <p class="alert" role="alert">{{.Error}}</p>
+  {{end}}
+
   <form method="post" action="/signup">
     <label for="full_name">Full name</label>
-    <input id="full_name" name="full_name" type="text" autocomplete="name" required value="{{.Form.full_name}}">
+    <input
+      id="full_name"
+      name="full_name"
+      type="text"
+      autocomplete="name"
+      required
+      value="{{.Form.full_name}}"
+    >
 
     <label for="email">Email</label>
-    <input id="email" name="email" type="email" autocomplete="email" required value="{{.Form.email}}">
+    <input
+      id="email"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      value="{{.Form.email}}"
+    >
 
     <label for="password">Password</label>
-    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required aria-describedby="pw-hint">
-    <p id="pw-hint" class="hint">At least 8 characters.</p>
+    <input
+      id="password"
+      name="password"
+      type="password"
+      autocomplete="new-password"
+      minlength="8"
+      required
+      aria-describedby="pw-hint"
+    >
+
+    <p id="pw-hint" class="hint">
+      At least 8 characters.
+    </p>
 
     <button type="submit" class="button">Sign up</button>
   </form>
+
   <div class="mt-6 border-t border-slate-100 dark:border-[#22344D] pt-5 text-center text-sm">
-    <p class="text-slate-600 dark:text-slate-300">Already have an account?<a href="/login">Log in</a>
+    <p class="text-slate-600 dark:text-slate-300">
+      Already have an account?
+      <a
+        href="/login"
+        class="font-semibold text-[#0F84D4] hover:text-[#0B6FB5] dark:text-[#55BCFB] dark:hover:text-[#7DD3FC]"
+      >
+        Sign in
+      </a>
     </p>
   </div>
 </section>
