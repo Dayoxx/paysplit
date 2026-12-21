@@ -73,6 +73,7 @@ func main() {
 	if err != nil {
 		log.Printf("email is off: %v", err)
 	} else {
+		log.Printf("email is on, transport: %s", cfg.EmailTransport)
 		mailer = &notify.Mailer{
 			DB:        conn,
 			Sender:    sender,
