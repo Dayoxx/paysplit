@@ -1,6 +1,8 @@
 {{define "content"}}
 <section class="card card-narrow">
   <h1>Welcome back</h1>
+  {{if .Notice}}<p class="alert alert-success" role="status">{{.Notice}}</p>{{end}}
+  <p><a href="/forgot">Forgot your password?</a></p>
   {{if .Error}}<p class="alert" role="alert">{{.Error}}</p>{{end}}
   <form method="post" action="/login">
     <label for="email">Email</label>

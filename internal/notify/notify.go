@@ -6,6 +6,7 @@ package notify
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log"
 	"strings"
@@ -100,4 +101,21 @@ func (m *Mailer) compose(body string) string {
 	}
 	b.WriteString("PaySplit")
 	return b.String()
+}
+
+// SendNow emails one message straight away. It is for messages that must not sit in the
+// notifications table, such as password reset links.
+func (m *Mailer) SendNow(ctx context.Context, to, subject, body string) error {
+	if m == nil || m.Sender == nil {
+		return errors.New("email is not configured")
+	}
+	return m.Sender.Send(ctx, to, subject, body)
+}
+
+// BaseURL is the public address of the app, for links in emails.
+func (m *Mailer) BaseURL() string {
+	if m == nil {
+		return ""
+	}
+	return strings.TrimRight(m.AppURL, "/")
 }

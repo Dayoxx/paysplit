@@ -97,6 +97,10 @@ func NewRouter(conn *sql.DB, opt Options) (http.Handler, error) {
 	mux.HandleFunc("POST /login", a.login)
 	mux.HandleFunc("POST /logout", a.logout)
 	mux.HandleFunc("GET /api/cron/split", a.cronSplit)
+	mux.HandleFunc("GET /forgot", a.showForgot)
+	mux.HandleFunc("POST /forgot", a.forgot)
+	mux.HandleFunc("GET /reset", a.showReset)
+	mux.HandleFunc("POST /reset", a.reset)
 
 	// Pages that need a logged-in user
 	mux.Handle("GET /dashboard", a.RequireLogin(a.dashboard))

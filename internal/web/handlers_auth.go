@@ -46,7 +46,11 @@ func (a *App) signup(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *App) showLogin(w http.ResponseWriter, r *http.Request) {
-	a.Render.Render(w, http.StatusOK, "login.html", Page{Title: "Log in"})
+	page := Page{Title: "Log in"}
+	if r.URL.Query().Get("msg") == "reset" {
+		page.Notice = "Your password was changed. Log in with the new one."
+	}
+	a.Render.Render(w, http.StatusOK, "login.html", page)
 }
 
 func (a *App) login(w http.ResponseWriter, r *http.Request) {

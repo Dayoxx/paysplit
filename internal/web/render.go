@@ -21,6 +21,7 @@ type Page struct {
 	Error     string            // shown in an alert box
 	Form      map[string]string // values to refill the form with after an error
 	Data      any
+	Notice    string // a green message
 }
 
 // Renderer parses each page together with layout.html once, at startup.

@@ -159,3 +159,95 @@ func TestSessionLifecycle(t *testing.T) {
 		t.Fatalf("after logout: err = %v, want ErrNoSession", err)
 	}
 }
+
+func TestPasswordResetFlow(t *testing.T) {
+	s := testService(t)
+	u, err := s.Signup(ctx, "a@b.com", "old-password", "Ada")
+	if err != nil {
+		t.Fatal(err)
+	}
+	session, _, _ := s.CreateSession(ctx, u.ID)
+
+	token, to, err := s.CreateResetToken(ctx, " A@B.com ")
+	if err != nil || token == "" || to != "a@b.com" {
+		t.Fatalf("token = %q, to = %q, err = %v", token, to, err)
+	}
+	if n := count(t, s, `SELECT COUNT(*) FROM password_resets WHERE token_hash = $1`, token); n != 0 {
+		t.Fatal("the raw token is stored in the database")
+	}
+	if !s.ResetTokenValid(ctx, token) {
+		t.Fatal("a fresh token should be valid")
+	}
+
+	if _, err := s.ResetPassword(ctx, token, "brand-new-pass"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Login(ctx, "a@b.com", "brand-new-pass"); err != nil {
+		t.Fatalf("the new password does not work: %v", err)
+	}
+	if _, err := s.Login(ctx, "a@b.com", "old-password"); !errors.Is(err, ErrInvalidCredentials) {
+		t.Fatalf("old password: err = %v, want ErrInvalidCredentials", err)
+	}
+	if _, err := s.UserFromToken(ctx, session); !errors.Is(err, ErrNoSession) {
+		t.Fatalf("old session: err = %v, want ErrNoSession (logged out everywhere)", err)
+	}
+	if _, err := s.ResetPassword(ctx, token, "another-pass-1"); !errors.Is(err, ErrInvalidResetToken) {
+		t.Fatalf("second use: err = %v, want ErrInvalidResetToken", err)
+	}
+}
+
+func TestResetForUnknownEmailLooksTheSame(t *testing.T) {
+	s := testService(t)
+	token, to, err := s.CreateResetToken(ctx, "nobody@b.com")
+	if token != "" || to != "" || err != nil {
+		t.Fatalf("token = %q, to = %q, err = %v; want all empty", token, to, err)
+	}
+}
+
+func TestResetLinksAreRateLimited(t *testing.T) {
+	s := testService(t)
+	if _, err := s.Signup(ctx, "a@b.com", "old-password", "Ada"); err != nil {
+		t.Fatal(err)
+	}
+	for i := 0; i < 3; i++ {
+		if token, _, err := s.CreateResetToken(ctx, "a@b.com"); err != nil || token == "" {
+			t.Fatalf("request %d: token = %q, err = %v", i+1, token, err)
+		}
+	}
+	if token, _, err := s.CreateResetToken(ctx, "a@b.com"); err != nil || token != "" {
+		t.Fatalf("fourth request: token = %q, err = %v; want it refused quietly", token, err)
+	}
+}
+
+func TestResetLinkExpires(t *testing.T) {
+	s := testService(t)
+	if _, err := s.Signup(ctx, "a@b.com", "old-password", "Ada"); err != nil {
+		t.Fatal(err)
+	}
+	token, _, _ := s.CreateResetToken(ctx, "a@b.com")
+	if _, err := s.DB.Exec(`UPDATE password_resets SET expires_at = now() - interval '1 minute'`); err != nil {
+		t.Fatal(err)
+	}
+	if s.ResetTokenValid(ctx, token) {
+		t.Fatal("an expired token must not be valid")
+	}
+	if _, err := s.ResetPassword(ctx, token, "brand-new-pass"); !errors.Is(err, ErrInvalidResetToken) {
+		t.Fatalf("err = %v, want ErrInvalidResetToken", err)
+	}
+}
+
+func TestWeakNewPasswordDoesNotWasteTheLink(t *testing.T) {
+	s := testService(t)
+	if _, err := s.Signup(ctx, "a@b.com", "old-password", "Ada"); err != nil {
+		t.Fatal(err)
+	}
+	token, _, _ := s.CreateResetToken(ctx, "a@b.com")
+	_, err := s.ResetPassword(ctx, token, "short")
+	var ve ValidationError
+	if !errors.As(err, &ve) {
+		t.Fatalf("err = %v, want ValidationError", err)
+	}
+	if !s.ResetTokenValid(ctx, token) {
+		t.Fatal("the link should still work after a rejected password")
+	}
+}
