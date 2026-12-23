@@ -75,7 +75,7 @@ func (a *App) reset(w http.ResponseWriter, r *http.Request) {
 
 func (a *App) renderReset(w http.ResponseWriter, r *http.Request, status int, token, message string) {
 	// The link carries a secret: keep it out of Referer headers and caches.
-	w.Header().Set("Referrer-Policy", "no-referrer")
+	w.Header().Set("Referrer-Policy", "same-origin")
 	w.Header().Set("Cache-Control", "no-store")
 	valid := token != "" && a.Auth.ResetTokenValid(r.Context(), token)
 	a.Render.Render(w, status, "reset.html", Page{
