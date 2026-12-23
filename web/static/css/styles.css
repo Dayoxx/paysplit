@@ -299,3 +299,16 @@ input[type="checkbox"] { width: auto; margin-right: 0.5rem; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+
+/* Show / Hide button on password fields */
+.password-field { position: relative; margin-top: 0.25rem; }
+.password-field input { margin-top: 0; padding-right: 4.5rem; }
+.toggle-password {
+  position: absolute; right: 0.4rem; top: 50%; transform: translateY(-50%);
+  padding: 0.35rem 0.6rem; border: 0; border-radius: var(--radius-small);
+  background: transparent; color: var(--accent);
+  font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+}
+.toggle-password:hover { background: var(--bg); }
+/* Microsoft Edge adds its own eye icon, which would double up with ours. */
+input::-ms-reveal { display: none; }
